@@ -3,87 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Documentation for a clearly labelled local/LAN ClickFix-awareness training demo.">
-  <title>Verification Flow Training Demo — Documentation</title>
+  <title>Cloudflare Simulation Training — Documentation</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="h-full bg-slate-950 text-slate-100 flex flex-col selection:bg-indigo-500 selection:text-white">
-  <header class="bg-slate-900/80 border-b border-slate-800 backdrop-blur-md sticky top-0 z-50">
+<body class="h-full bg-white text-zinc-900 flex flex-col selection:bg-orange-500 selection:text-white font-sans">
+  <header class="bg-white border-b border-zinc-200 sticky top-0 z-50">
     <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold">🛡️</span>
-        <span class="font-bold text-white tracking-tight">Verification Flow Training Demo</span>
+        <span class="w-7 h-7 bg-orange-600 text-white rounded flex items-center justify-center font-bold text-xs">☁️</span>
+        <span class="font-bold text-zinc-900 tracking-tight">Cloudflare Simulation Training</span>
       </div>
       <div class="flex items-center space-x-3">
-        <a href="#quick-start" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition-colors">Quick Start</a>
-        <a href="README.md" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg transition-colors">README</a>
+        <a href="#quick-start" class="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded transition-colors">Quick Start</a>
+        <a href="README.md" class="px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold rounded transition-colors">README</a>
       </div>
     </div>
   </header>
 
   <main class="flex-1 max-w-4xl w-full mx-auto px-6 py-10 space-y-8">
-    <section class="bg-gradient-to-br from-indigo-950/40 via-slate-900 to-slate-900 border border-indigo-500/20 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
-      <span class="inline-block px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-semibold text-[11px] rounded-full uppercase tracking-wider mb-4">Open-Source Security Education</span>
-      <h1 class="text-3xl font-extrabold text-white tracking-tight mb-4">Recognize &amp; Defend Against ClickFix Attacks</h1>
-      <p class="text-sm text-slate-300 leading-relaxed max-w-2xl mb-6">A clean, self-hosted local and LAN training application designed to simulate modern social engineering verification prompts safely in controlled environments.</p>
-      <div class="bg-emerald-950/30 border border-emerald-900/40 rounded-xl p-4 flex items-start space-x-3">
-        <span class="text-emerald-400 font-bold">✓</span>
-        <p class="text-xs text-emerald-300/90 leading-relaxed"><strong>Safe Simulation Guaranteed:</strong> Not affiliated with Cloudflare, Google, or any verification provider. The simulation command only notifies the local training API and presents an educational debrief screen.</p>
+    <section class="bg-zinc-50 border border-zinc-200 rounded-lg p-8 shadow-sm">
+      <span class="inline-block px-2.5 py-1 bg-orange-100 text-orange-800 font-semibold text-[11px] rounded uppercase tracking-wider mb-4">Security Awareness Education</span>
+      <h1 class="text-3xl font-light text-zinc-900 tracking-tight mb-4">Cloudflare-Style ClickFix Simulation</h1>
+      <p class="text-sm text-zinc-600 leading-relaxed max-w-2xl mb-6">A clean, self-hosted training tool demonstrating how modern social engineering attacks spoof Cloudflare challenge pages to trick users into executing hidden PowerShell commands via Windows Run.</p>
+      <div class="bg-amber-50 border border-amber-200 rounded p-4 flex items-start space-x-3 text-xs text-amber-900">
+        <span class="font-bold">i</span>
+        <p><strong>Educational Purpose Only:</strong> Not affiliated with Cloudflare, Inc. The simulation copies a masked background command that notifies the local training demo API and triggers an educational debrief.</p>
       </div>
     </section>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <section id="quick-start" class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl flex flex-col justify-between">
+      <section id="quick-start" class="bg-zinc-50 border border-zinc-200 rounded-lg p-6 flex flex-col justify-between">
         <div>
-          <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Requirements</span>
-          <h2 class="text-lg font-bold text-white mb-3">Quick Start (Windows / Python)</h2>
-          <p class="text-xs text-slate-400 mb-4 leading-normal">Requires Python 3.8+. No third-party packages needed.</p>
-          <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs text-indigo-300 overflow-x-auto mb-4">py app.py --all</pre>
+          <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Requirements</span>
+          <h2 class="text-lg font-bold text-zinc-900 mb-3">Quick Start (Python 3.8+)</h2>
+          <pre class="bg-zinc-900 text-zinc-100 rounded p-3 font-mono text-xs overflow-x-auto mb-4">py app.py --all</pre>
         </div>
-        <p class="text-[11px] text-slate-500">Open the local website URL printed in your terminal. Stop anytime with <code class="text-slate-400">Ctrl+C</code>.</p>
+        <p class="text-[11px] text-zinc-500">Open <code class="text-zinc-800 font-mono">http://127.0.0.1:8765/</code> in your browser.</p>
       </section>
 
-      <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl flex flex-col justify-between">
+      <section class="bg-zinc-50 border border-zinc-200 rounded-lg p-6 flex flex-col justify-between">
         <div>
-          <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Administration</span>
-          <h2 class="text-lg font-bold text-white mb-3">Admin Dashboard</h2>
-          <p class="text-xs text-slate-400 mb-4 leading-normal">Track live simulation completions and customize lure text on the host computer.</p>
-          <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 font-mono text-xs text-indigo-300 overflow-x-auto mb-4">http://127.0.0.1:8765/admin</pre>
+          <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">Administration</span>
+          <h2 class="text-lg font-bold text-zinc-900 mb-3">Admin Portal</h2>
+          <p class="text-xs text-zinc-600 mb-4">View real-time training completion metrics and customize lure copy.</p>
+          <pre class="bg-zinc-900 text-zinc-100 rounded p-3 font-mono text-xs overflow-x-auto mb-4">http://127.0.0.1:8765/admin</pre>
         </div>
-        <p class="text-[11px] text-slate-500">Restricted strictly to local loopback connections (127.0.0.1).</p>
+        <p class="text-[11px] text-zinc-500">Restricted to localhost (127.0.0.1).</p>
       </section>
     </div>
-
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
-      <h2 class="text-lg font-bold text-white mb-4">Available Runtime Modes</h2>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
-              <th class="py-3 px-4 font-semibold">Command Flag</th>
-              <th class="py-3 px-4 font-semibold">Description</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-800/60 text-slate-300">
-            <tr><td class="py-3 px-4 font-mono text-indigo-400">py app.py</td><td class="py-3 px-4">Host-only local page (default).</td></tr>
-            <tr><td class="py-3 px-4 font-mono text-indigo-400">py app.py --lan</td><td class="py-3 px-4">Local page plus private network LAN listeners.</td></tr>
-            <tr><td class="py-3 px-4 font-mono text-indigo-400">py app.py --network</td><td class="py-3 px-4">Enables LAN listeners and lists host private network interfaces.</td></tr>
-            <tr><td class="py-3 px-4 font-mono text-indigo-400">py app.py --ipify</td><td class="py-3 px-4">Performs outbound IP lookup without publishing local app server.</td></tr>
-            <tr><td class="py-3 px-4 font-mono text-indigo-400">py app.py --all</td><td class="py-3 px-4">Enables local, LAN, network info, and ipify diagnostics simultaneously.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
-      <h2 class="text-lg font-bold text-white mb-3">GitHub Pages Hosting</h2>
-      <p class="text-xs text-slate-400 leading-relaxed mb-3">This <code class="text-slate-300 font-mono">index.html</code> serves as your static documentation page. Publish it via GitHub repository settings: <strong class="text-slate-200">Settings → Pages → Deploy from a branch → main → /(root)</strong>.</p>
-    </section>
   </main>
 
-  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-    <div class="max-w-4xl mx-auto px-6">Independent training project. Not affiliated with Cloudflare, Google, or any verification provider.</div>
+  <footer class="bg-white border-t border-zinc-200 py-6 text-center text-xs text-zinc-400">
+    Independent security awareness training demo. Not affiliated with Cloudflare, Inc.
   </footer>
 </body>
 </html>

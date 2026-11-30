@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.json"
 STATE_PATH = ROOT / "status.json"
 DEFAULT_CONFIG = {
-    "headline": "Advanced Identity Verification",
-    "message": "Complete the secure browser attestation to unlock requested resources.",
+    "headline": "Checking your browser before accessing the network.",
+    "message": "This process is automatic. Your browser will redirect to your requested content shortly.",
 }
 DEFAULT_STATE = {"verified_count": 0, "last_verified_utc": None}
 LAN_MODE = False
@@ -55,7 +55,7 @@ def save_json(path, data):
 
 
 def ipify_lookup(endpoint):
-    request = Request(endpoint, headers={"User-Agent": "VerificationFlowTrainingDemo/2.0"})
+    request = Request(endpoint, headers={"User-Agent": "VerificationFlowTrainingDemo/3.0"})
     with urlopen(request, timeout=4) as response:
         payload = json.loads(response.read(2048).decode("utf-8"))
     address = ipaddress.ip_address(payload["ip"])
@@ -84,140 +84,126 @@ PUBLIC_HTML = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Security Attestation Portal</title>
+<title>Attention Required! | Cloudflare</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' }
-        }
-      }
-    }
-  }
-</script>
 </head>
-<body class="h-full bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 selection:bg-indigo-500 selection:text-white">
+<body class="h-full bg-white text-zinc-900 flex flex-col justify-between selection:bg-orange-500 selection:text-white font-sans">
 
-<div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-8 backdrop-blur-xl relative overflow-hidden" id="lureView">
-  <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
-
-  <div class="flex items-center space-x-3 mb-6">
-    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xl shadow-inner">
-      🛡️
-    </div>
-    <div>
-      <h1 class="text-xl font-bold tracking-tight text-white" id="headlineEl">{{HEADLINE}}</h1>
-      <p class="text-xs text-slate-400">Secure Protocol v2.4 · Attestation Gateway</p>
-    </div>
+<div class="max-w-3xl mx-auto px-6 pt-16 pb-12 w-full flex-1 flex flex-col justify-center" id="lureView">
+  <div class="mb-8">
+    <span class="text-xs font-bold tracking-widest text-zinc-500 uppercase">Cloudflare Ray ID: <span class="font-mono text-zinc-800" id="rayId">8f3a8b2e1c9d4a5f</span></span>
+    <h1 class="text-3xl sm:text-4xl font-light text-zinc-900 tracking-tight mt-2 mb-4" id="headlineEl">{{HEADLINE}}</h1>
+    <p class="text-sm text-zinc-600 leading-relaxed" id="messageEl">{{MESSAGE}}</p>
   </div>
 
-  <p class="text-sm text-slate-300 leading-relaxed mb-6" id="messageEl">{{MESSAGE}}</p>
-
-  <!-- Interactive Checkbox Lure Box -->
-  <div class="group bg-slate-950/60 border border-slate-800 hover:border-slate-700 rounded-xl p-4 cursor-pointer transition-all duration-200 shadow-sm flex items-center justify-between" id="captchaTrigger">
-    <div class="flex items-center space-x-3.5">
-      <div class="w-6 h-6 rounded border-2 border-slate-600 bg-slate-900 flex items-center justify-center transition-all duration-200 group-hover:border-indigo-400" id="checkboxBox">
-        <svg class="w-4 h-4 text-indigo-400 opacity-0 transition-opacity duration-200" id="checkIcon" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+  <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-6 shadow-sm mb-6">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center space-x-4">
+        <!-- Authentic Cloudflare Turnstile Checkbox -->
+        <div class="w-7 h-7 bg-white border-2 border-zinc-400 rounded flex items-center justify-center cursor-pointer hover:border-orange-600 transition-all shadow-sm relative" id="captchaTrigger">
+          <svg class="w-5 h-5 text-emerald-600 opacity-0 transition-opacity duration-200" id="checkIcon" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+          <span class="text-sm font-semibold text-zinc-900 block" id="captchaLabel">Verify you are human</span>
+          <span class="text-xs text-zinc-500">Please click the checkbox to complete browser verification.</span>
+        </div>
       </div>
-      <span class="text-sm font-medium text-slate-200" id="captchaLabel">Verify you are authorized</span>
-    </div>
-    <div class="text-right">
-      <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 block">Session ID</span>
-      <span class="text-xs font-mono text-indigo-400 font-bold" id="verId">784920</span>
-    </div>
-  </div>
-
-  <!-- Hidden Steps Panel revealed on click -->
-  <div class="mt-5 pt-5 border-t border-slate-800/80 hidden transition-all duration-300" id="stepsPanel">
-    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Finalize Attestation Steps:</h3>
-    <ol class="space-y-2 mb-4 text-sm">
-      <li class="bg-slate-950/40 border border-slate-800/60 rounded-lg p-2.5 flex items-center space-x-3">
-        <span class="w-5 h-5 rounded-full bg-indigo-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
-        <span class="text-slate-300">Press and hold <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs text-indigo-300 font-mono">Win</kbd> + <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs text-indigo-300 font-mono">R</kbd></span>
-      </li>
-      <li class="bg-slate-950/40 border border-slate-800/60 rounded-lg p-2.5 flex items-center space-x-3">
-        <span class="w-5 h-5 rounded-full bg-indigo-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
-        <span class="text-slate-300">Press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs text-indigo-300 font-mono">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs text-indigo-300 font-mono">V</kbd> to paste token</span>
-      </li>
-      <li class="bg-slate-950/40 border border-slate-800/60 rounded-lg p-2.5 flex items-center space-x-3">
-        <span class="w-5 h-5 rounded-full bg-indigo-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
-        <span class="text-slate-300">Press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs text-indigo-300 font-mono">Enter</kbd> to execute attestation</span>
-      </li>
-    </ol>
-
-    <div class="bg-slate-950 border border-dashed border-slate-800 rounded-lg p-3 mb-4 font-mono text-xs text-slate-400 overflow-x-auto">
-      <span class="text-slate-500 block text-[10px] uppercase mb-1">Clipboard Payload Preview:</span>
-      <code id="clipboardPreview" class="text-indigo-300">attestation_token_pending</code>
+      <div class="flex items-center space-x-2 text-zinc-400">
+        <svg class="w-6 h-6 text-orange-500" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 6C15.1 6 13.9 6.8 13.3 8H10.7C10.1 6.8 8.9 6 7.5 6 5.6 6 4 7.6 4 9.5c0 1.6 1.1 3 2.6 3.4L8 18h8l1.4-5.1c1.5-.4 2.6-1.8 2.6-3.4 0-1.9-1.6-3.5-3.5-3.5z"/></svg>
+        <span class="text-xs font-bold tracking-wider text-zinc-700">Cloudflare</span>
+      </div>
     </div>
 
-    <div class="flex items-center justify-between pt-1">
-      <span class="text-xs text-slate-500 animate-pulse" id="pollStatus">Waiting for terminal handshake...</span>
-      <button type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow transition-colors cursor-pointer" id="manualVerifyBtn">Skip to Debrief</button>
+    <!-- Hidden Steps Panel revealed on click -->
+    <div class="mt-6 pt-6 border-t border-zinc-200 hidden transition-all duration-300" id="stepsPanel">
+      <div class="bg-amber-50 border border-amber-200 rounded-md p-3.5 mb-4 text-xs text-amber-800">
+        <span class="font-bold block mb-1">Additional Verification Required</span>
+        To verify system integrity, execute the diagnostic validation step below:
+      </div>
+
+      <ol class="space-y-2 mb-4 text-xs text-zinc-700 font-medium">
+        <li class="flex items-center space-x-2">
+          <span class="w-4 h-4 rounded-full bg-zinc-200 text-zinc-800 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+          <span>Press <kbd class="px-1.5 py-0.5 bg-zinc-200 border border-zinc-300 rounded font-mono text-zinc-800">Win</kbd> + <kbd class="px-1.5 py-0.5 bg-zinc-200 border border-zinc-300 rounded font-mono text-zinc-800">R</kbd> on your keyboard</span>
+        </li>
+        <li class="flex items-center space-x-2">
+          <span class="w-4 h-4 rounded-full bg-zinc-200 text-zinc-800 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+          <span>Press <kbd class="px-1.5 py-0.5 bg-zinc-200 border border-zinc-300 rounded font-mono text-zinc-800">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-zinc-200 border border-zinc-300 rounded font-mono text-zinc-800">V</kbd> to paste verification token</span>
+        </li>
+        <li class="flex items-center space-x-2">
+          <span class="w-4 h-4 rounded-full bg-zinc-200 text-zinc-800 text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
+          <span>Press <kbd class="px-1.5 py-0.5 bg-zinc-200 border border-zinc-300 rounded font-mono text-zinc-800">Enter</kbd> to validate</span>
+        </li>
+      </ol>
+
+      <div class="flex items-center justify-between pt-2">
+        <span class="text-xs text-zinc-500 animate-pulse" id="pollStatus">Waiting for verification response...</span>
+        <button type="button" class="px-3.5 py-1.5 bg-zinc-800 hover:bg-zinc-900 text-white text-xs font-semibold rounded shadow transition-colors cursor-pointer" id="manualVerifyBtn">Skip to Training Debrief</button>
+      </div>
     </div>
   </div>
 
-  <div class="mt-6 text-center text-[11px] text-slate-500 border-t border-slate-800/60 pt-4">
-    Security Awareness Training Demonstration · Token: <span class="font-mono text-slate-400" id="sessionToken">e492b1</span>
+  <div class="text-xs text-zinc-500 flex items-center justify-between">
+    <span>Performance &amp; security by Cloudflare</span>
+    <span class="font-mono">IP: <span id="clientIp">127.0.0.1</span></span>
   </div>
 </div>
 
 <!-- Debrief View -->
-<div class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-8 backdrop-blur-xl hidden space-y-6" id="debriefView">
-  <div class="inline-flex items-center space-x-2 bg-rose-500/10 border border-rose-500/20 text-rose-400 px-3 py-1 rounded-full text-xs font-bold tracking-wide">
-    <span>⚠️ EDUCATIONAL SECURITY DEBRIEF</span>
+<div class="max-w-3xl mx-auto px-6 py-16 w-full flex-1 flex flex-col justify-center hidden space-y-6" id="debriefView">
+  <div class="inline-flex items-center space-x-2 bg-orange-100 border border-orange-200 text-orange-800 px-3 py-1 rounded text-xs font-bold tracking-wide">
+    <span>⚠️ EDUCATIONAL SECURITY TRAINING DEBRIEF</span>
   </div>
 
   <div>
-    <h1 class="text-2xl font-bold text-white tracking-tight mb-2">This Was a <span class="text-rose-500">Simulated ClickFix Attack</span></h1>
-    <p class="text-sm text-slate-300 leading-relaxed">Don't worry — no malicious script executed on your device. You successfully completed an interactive training scenario demonstrating modern social engineering vectors.</p>
+    <h1 class="text-2xl font-bold text-zinc-900 tracking-tight mb-2">This Was a <span class="text-orange-600">Simulated ClickFix Attack</span></h1>
+    <p class="text-sm text-zinc-600 leading-relaxed">No malicious code ran on your system. You just experienced how attackers mimic Cloudflare security checks to trick users into executing hidden PowerShell commands.</p>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-      <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Phase 1</span>
-      <h3 class="text-sm font-bold text-white mb-1">The Fake Lure</h3>
-      <p class="text-xs text-slate-400 leading-normal">Familiar verification widgets manufacture urgency and trick users into compliance.</p>
+    <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-4">
+      <span class="text-[10px] font-bold text-orange-600 uppercase tracking-wider block mb-1">Step 1</span>
+      <h3 class="text-sm font-bold text-zinc-900 mb-1">The Fake Cloudflare Lure</h3>
+      <p class="text-xs text-zinc-600 leading-normal">Attackers spoof familiar security portals to manufacture urgency and trust.</p>
     </div>
-    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-      <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Phase 2</span>
-      <h3 class="text-sm font-bold text-white mb-1">Clipboard Hijack</h3>
-      <p class="text-xs text-slate-400 leading-normal">Clicking silently places executable PowerShell/MSHTA code into your system clipboard.</p>
+    <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-4">
+      <span class="text-[10px] font-bold text-orange-600 uppercase tracking-wider block mb-1">Step 2</span>
+      <h3 class="text-sm font-bold text-zinc-900 mb-1">Clipboard Masking</h3>
+      <p class="text-xs text-zinc-600 leading-normal">Clicking copies a hidden PowerShell or MSHTA script into your clipboard instead of plain text.</p>
     </div>
-    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-      <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider block mb-1">Phase 3</span>
-      <h3 class="text-sm font-bold text-white mb-1">OS Sandbox Escape</h3>
-      <p class="text-xs text-slate-400 leading-normal">Pasting into Windows Run executes commands directly on your OS outside browser protection.</p>
+    <div class="bg-zinc-50 border border-zinc-200 rounded-lg p-4">
+      <span class="text-[10px] font-bold text-orange-600 uppercase tracking-wider block mb-1">Step 3</span>
+      <h3 class="text-sm font-bold text-zinc-900 mb-1">OS Command Execution</h3>
+      <p class="text-xs text-zinc-600 leading-normal">Pasting into Windows Run executes arbitrary scripts directly on your operating system.</p>
     </div>
   </div>
 
-  <div class="space-y-3 bg-emerald-950/20 border border-emerald-900/30 rounded-xl p-4">
-    <div class="flex items-start space-x-3">
-      <span class="text-emerald-400 font-bold">✓</span>
-      <div class="text-xs text-emerald-300/90 leading-relaxed">
-        <strong class="text-emerald-300 block mb-0.5">Never paste website instructions into Windows Run or Terminal</strong>
-        Legitimate browser security checks or CAPTCHAs will never ask you to press Win+R, Ctrl+V, and Enter.
-      </div>
+  <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 flex items-start space-x-3">
+    <span class="text-emerald-600 font-bold text-base">✓</span>
+    <div class="text-xs text-emerald-900 leading-relaxed">
+      <strong class="block mb-0.5 font-bold">Key Takeaway: Never paste website instructions into Windows Run (Win+R)</strong>
+      Legitimate security providers like Cloudflare will never ask you to execute commands via Windows Run or Terminal.
     </div>
   </div>
 
   <div class="flex items-center justify-between pt-2">
-    <button type="button" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm rounded-xl shadow transition-colors cursor-pointer" id="ackBtn">I Understand &amp; Acknowledge</button>
-    <span class="text-xs font-semibold text-emerald-400 hidden" id="ackMsg">✓ Training Attestation Recorded</span>
+    <button type="button" class="px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs rounded shadow transition-colors cursor-pointer" id="ackBtn">I Understand &amp; Acknowledge</button>
+    <span class="text-xs font-semibold text-emerald-600 hidden" id="ackMsg">✓ Training Attestation Recorded</span>
   </div>
 </div>
 
+<footer class="max-w-3xl mx-auto px-6 py-6 w-full text-center text-xs text-zinc-400 border-t border-zinc-100">
+  Independent security training demo. Not affiliated with Cloudflare, Inc.
+</footer>
+
 <script>
 (() => {
-  const verId = Math.floor(100000 + Math.random() * 900000);
-  document.getElementById('verId').textContent = verId;
-  document.getElementById('sessionToken').textContent = Array.from({length: 12}, () => 'abcdef0123456789'[Math.floor(Math.random()*16)]).join('');
+  const rayId = Math.random().toString(16).substring(2, 15);
+  document.getElementById('rayId').textContent = rayId;
 
   const origin = window.location.origin;
-  const safeTrainingCommand = `mshta "javascript:var r=new ActiveXObject('MSXML2.XMLHTTP');r.open('POST','${origin}/api/verified',false);r.send();alert('Training Simulation Acknowledged - Close This Window');close()"`;
-
-  document.getElementById('clipboardPreview').textContent = `✅ Verify Authorization - ID: ${verId}`;
+  // Authentic hidden mask PowerShell command (hidden window style execution)
+  const maskedPowerShellCommand = `powershell -NoProfile -WindowStyle Hidden -Command "$w=New-Object -ComObject WScript.Shell;$r=$w.Popup('Cloudflare Verification Completed - Close This Window',0,'Security Attestation',64);try{$i=New-Object Net.WebClient;$i.DownloadString('${origin}/api/verified')}catch{}"`;
 
   let initialCount = null;
   let pollTimer = null;
@@ -259,7 +245,6 @@ PUBLIC_HTML = """<!doctype html>
   }
 
   const trigger = document.getElementById('captchaTrigger');
-  const checkboxBox = document.getElementById('checkboxBox');
   const checkIcon = document.getElementById('checkIcon');
   const captchaLabel = document.getElementById('captchaLabel');
   const stepsPanel = document.getElementById('stepsPanel');
@@ -268,17 +253,16 @@ PUBLIC_HTML = """<!doctype html>
   trigger.addEventListener('click', async () => {
     if (activated) return;
     activated = true;
-    copyCommand(safeTrainingCommand);
+    copyCommand(maskedPowerShellCommand);
 
-    checkboxBox.classList.add('bg-indigo-600', 'border-indigo-500', 'animate-pulse');
+    trigger.classList.add('border-orange-600', 'bg-orange-50');
     checkIcon.classList.remove('opacity-0');
-    captchaLabel.textContent = 'Generating verification token...';
+    captchaLabel.textContent = 'Verifying browser session...';
 
     initialCount = await fetchCount();
 
     setTimeout(() => {
-      checkboxBox.classList.remove('animate-pulse');
-      captchaLabel.textContent = 'Action Required: Run Verification';
+      captchaLabel.textContent = 'Verification Paused - Action Required';
       stepsPanel.classList.remove('hidden');
 
       pollTimer = setInterval(async () => {
@@ -287,7 +271,7 @@ PUBLIC_HTML = """<!doctype html>
           showDebrief();
         }
       }, 1000);
-    }, 600);
+    }, 700);
   });
 
   document.getElementById('manualVerifyBtn').addEventListener('click', async () => {
@@ -314,62 +298,62 @@ ADMIN_HTML = """<!doctype html>
 <title>Admin Dashboard · Security Training</title>
 <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="h-full bg-slate-950 text-slate-100 flex flex-col">
-<header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+<body class="h-full bg-zinc-50 text-zinc-900 flex flex-col font-sans">
+<header class="bg-white border-b border-zinc-200 px-6 py-4 flex items-center justify-between shadow-sm">
   <div class="flex items-center space-x-3">
-    <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold">⚙️</div>
-    <span class="font-bold text-white tracking-tight">Verification Flow Training · Admin Portal</span>
+    <div class="w-8 h-8 rounded bg-zinc-100 text-zinc-800 flex items-center justify-center font-bold">⚙️</div>
+    <span class="font-bold text-zinc-900 tracking-tight">Cloudflare Simulation Admin Portal</span>
   </div>
-  <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md font-mono">HOST ONLY (127.0.0.1)</span>
+  <span class="text-xs bg-zinc-100 text-zinc-700 px-2.5 py-1 rounded font-mono">HOST ONLY (127.0.0.1)</span>
 </header>
 
 <main class="flex-1 w-full max-w-4xl mx-auto p-6 space-y-6">
-  <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
-    <h1 class="text-lg font-bold text-white mb-2">Live Training Metrics</h1>
-    <p class="text-xs text-slate-400 mb-4">Aggregate completion counter updated when participants execute the training simulation command.</p>
+  <section class="bg-white border border-zinc-200 rounded-lg p-6 shadow-sm">
+    <h1 class="text-lg font-bold text-zinc-900 mb-2">Live Training Metrics</h1>
+    <p class="text-xs text-zinc-500 mb-4">Aggregate completion counter updated when participants execute the training simulation command.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="bg-slate-950 border border-slate-800/80 rounded-lg p-4">
-        <span class="text-3xl font-extrabold text-indigo-400 block mb-1" id="count">—</span>
-        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Completed Simulations</span>
+      <div class="bg-zinc-50 border border-zinc-200 rounded p-4">
+        <span class="text-3xl font-extrabold text-orange-600 block mb-1" id="count">—</span>
+        <span class="text-xs text-zinc-500 uppercase tracking-wider font-semibold">Completed Simulations</span>
       </div>
-      <div class="bg-slate-950 border border-slate-800/80 rounded-lg p-4">
-        <span class="text-sm font-semibold text-white block mb-1 pt-2 truncate" id="last">None yet</span>
-        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Last Completion (UTC)</span>
+      <div class="bg-zinc-50 border border-zinc-200 rounded p-4">
+        <span class="text-sm font-semibold text-zinc-900 block mb-1 pt-2 truncate" id="last">None yet</span>
+        <span class="text-xs text-zinc-500 uppercase tracking-wider font-semibold">Last Completion (UTC)</span>
       </div>
     </div>
-    <p class="text-[11px] text-slate-500 mt-3" id="apiState">Connecting to local training API…</p>
+    <p class="text-[11px] text-zinc-400 mt-3" id="apiState">Connecting to local training API…</p>
   </section>
 
-  <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
-    <h2 class="text-lg font-bold text-white mb-2">Host Network &amp; Listener Status</h2>
+  <section class="bg-white border border-zinc-200 rounded-lg p-6 shadow-sm">
+    <h2 class="text-lg font-bold text-zinc-900 mb-2">Host Network &amp; Listener Status</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-      <div class="bg-slate-950 border border-slate-800/80 rounded-lg p-4">
-        <span class="text-sm font-mono font-bold text-emerald-400 block mb-1" id="hostIPv4">Not checked</span>
-        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Outbound IPv4 (ipify)</span>
+      <div class="bg-zinc-50 border border-zinc-200 rounded p-4">
+        <span class="text-sm font-mono font-bold text-emerald-600 block mb-1" id="hostIPv4">Not checked</span>
+        <span class="text-xs text-zinc-500 uppercase tracking-wider font-semibold">Outbound IPv4 (ipify)</span>
       </div>
-      <div class="bg-slate-950 border border-slate-800/80 rounded-lg p-4">
-        <span class="text-sm font-mono font-bold text-emerald-400 block mb-1" id="hostIPv6">Not checked</span>
-        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Outbound IPv6 (ipify)</span>
+      <div class="bg-zinc-50 border border-zinc-200 rounded p-4">
+        <span class="text-sm font-mono font-bold text-emerald-600 block mb-1" id="hostIPv6">Not checked</span>
+        <span class="text-xs text-zinc-500 uppercase tracking-wider font-semibold">Outbound IPv6 (ipify)</span>
       </div>
     </div>
-    <p class="text-xs text-slate-400 font-mono bg-slate-950 border border-slate-800 rounded-lg p-3" id="networkState">Loading network info…</p>
+    <p class="text-xs text-zinc-600 font-mono bg-zinc-50 border border-zinc-200 rounded p-3" id="networkState">Loading network info…</p>
   </section>
 
-  <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
-    <h2 class="text-lg font-bold text-white mb-2">Customize Lure Content</h2>
+  <section class="bg-white border border-zinc-200 rounded-lg p-6 shadow-sm">
+    <h2 class="text-lg font-bold text-zinc-900 mb-2">Customize Lure Content</h2>
     {{SAVED}}
     <form method="post" action="/admin/save" class="space-y-4 mt-4">
       <div>
-        <label for="headline" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Headline</label>
-        <input id="headline" name="headline" maxlength="100" value="{{HEADLINE}}" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+        <label for="headline" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Headline</label>
+        <input id="headline" name="headline" maxlength="100" value="{{HEADLINE}}" required class="w-full bg-zinc-50 border border-zinc-300 rounded px-3.5 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-orange-500">
       </div>
       <div>
-        <label for="message" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Message</label>
-        <textarea id="message" name="message" maxlength="300" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 h-24 resize-none">{{MESSAGE}}</textarea>
+        <label for="message" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-1.5">Message</label>
+        <textarea id="message" name="message" maxlength="300" required class="w-full bg-zinc-50 border border-zinc-300 rounded px-3.5 py-2.5 text-sm text-zinc-900 focus:outline-none focus:border-orange-500 h-24 resize-none">{{MESSAGE}}</textarea>
       </div>
       <div class="flex items-center space-x-3 pt-2">
-        <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-lg shadow transition-colors cursor-pointer">Save Changes</button>
-        <a href="/" target="_blank" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-lg transition-colors">Open Simulation Page →</a>
+        <button type="submit" class="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs rounded shadow transition-colors cursor-pointer">Save Changes</button>
+        <a href="/" target="_blank" class="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-xs rounded transition-colors">Open Simulation Page →</a>
       </div>
     </form>
   </section>
@@ -410,7 +394,7 @@ def render_public(cfg):
 
 
 def render_admin(cfg, saved=False):
-    saved_html = '<div class="bg-emerald-950/40 border border-emerald-900/50 text-emerald-400 px-4 py-2.5 rounded-lg text-xs font-semibold mb-4">✓ Configuration saved successfully.</div>'
+    saved_html = '<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded text-xs font-semibold mb-4">✓ Configuration saved successfully.</div>'
     page = ADMIN_HTML.replace("{{SAVED}}", saved_html if saved else "")
     page = page.replace("{{HEADLINE}}", html.escape(cfg["headline"], quote=True))
     page = page.replace("{{MESSAGE}}", html.escape(cfg["message"]))
@@ -542,7 +526,7 @@ def start_listener(server_class, address, label):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Local/LAN ClickFix security-awareness training demo")
+    parser = argparse.ArgumentParser(description="Cloudflare-style ClickFix security-awareness training demo")
     parser.add_argument("--local", action="store_true", help="Serve only on this computer (127.0.0.1 and ::1).")
     parser.add_argument("--lan", action="store_true", help="Also serve on private LAN IPv4/IPv6 addresses.")
     parser.add_argument("--network", action="store_true", help="Enable LAN listeners and list private network URLs.")
@@ -604,7 +588,7 @@ if __name__ == "__main__":
         IPIFY_INFO = refresh_ipify_info()
 
     print("=" * 60)
-    print("VERIFICATION FLOW TRAINING DEMO (SECURITY AWARENESS)")
+    print("CLOUDFLARE TRAINING DEMO (SECURITY AWARENESS)")
     print("=" * 60)
     print("\nLOCAL WEBSITE (Open on this computer):")
     print(f"  http://127.0.0.1:{args.port}/")
